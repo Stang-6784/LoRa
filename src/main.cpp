@@ -58,20 +58,27 @@ void setup() {
   pinMode(LED_PIN, OUTPUT);
   digitalWrite(LED_PIN, LOW);
 
-  SPI.begin(18, 19, 23, SS);
+  // Set CS (NSS) pin as OUTPUT and drive HIGH to avoid SPI conflicts
+  pinMode(NSS, OUTPUT);
+  digitalWrite(NSS, HIGH);
+
+  SPI.begin(18, 19, 23, NSS); // changed SS -> NSS
   LoRa.setSPI(SPI);
-  LoRa.setPins(SS, RST, DIO0);
+  LoRa.setPins(NSS, RST, DIO0); // changed SS -> NSS
 
   if (!LoRa.begin(LORA_FREQ)) {
     Serial.println("LoRa init failed!");
     while (1) delay(1000);
   }
 
+  delay(100); // small delay to stabilize after init
+
   LoRa.setSyncWord(SYNC_WORD);
   LoRa.setSpreadingFactor(9);
   LoRa.setSignalBandwidth(125E3);
   LoRa.setCodingRate4(5);
   LoRa.enableCrc();
+  LoRa.setPreambleLength(8); // <-- เพิ่มให้ตรงกับ TX
 
   Serial.println("LoRa RX ready.");
 }
